@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>صَحِيحُ الْعَقِيدَةِ — مَكْتَبَةُ مَنَاهِجِ التَّوْحِيدِ</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* =========================================================
+   DESIGN TOKENS — consistent with inner lessons
+   ========================================================= */
+:root{
+  --bg:#fdfbf7; --bg-2:#f6f1e7; --surface:#ffffff;
+  --ink:#1a2e40; --ink-2:#3e4a59; --ink-soft:#5e6b78;
+  --brown:#3e2723; --olive:#6b7a3a; --olive-deep:#4a5a1f; --olive-soft:#eef0dd;
+  --gold:#a07c2c; --gold-soft:#f5ecd2; --gold-bright:#c8962a;
+  --line:#e6ddc8; --line-2:#efe7d3;
+  --shadow-sm:0 2px 8px -4px rgba(26,46,64,.12);
+  --shadow:0 8px 28px -14px rgba(26,46,64,.22);
+  --shadow-lg:0 20px 50px -25px rgba(26,46,64,.35);
+  --radius:16px; --radius-sm:10px;
+  --header-h:60px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Tajawal","Noto Naskh Arabic",Arial,sans-serif;
+  line-height:1.85;-webkit-font-smoothing:antialiased;font-size:16px;
+  min-height:100vh}
+
+/* =========================================================
+   RIPPLE + CLICK SOUND (same as inner files)
+   ========================================================= */
+.lv-ripple{position:fixed;width:12px;height:12px;border-radius:50%;pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%) scale(.2);
+  background:radial-gradient(circle,rgba(255,220,120,.95) 0%,rgba(0,0,0,0) 70%);
+  animation:lvRipple .55s ease-out forwards;mix-blend-mode:screen}
+@keyframes lvRipple{
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}
+  100%{transform:translate(-50%,-50%) scale(14);opacity:0}}
+
+/* =========================================================
+   SCREEN MANAGEMENT
+   ========================================================= */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* =========================================================
+   PASSWORD SCREEN
+   ========================================================= */
+#screenLock{
+  align-items:center;justify-content:center;
+  background:
+    radial-gradient(900px 400px at 70% -10%,rgba(160,124,44,.22),transparent 60%),
+    radial-gradient(700px 350px at 5% 110%,rgba(107,122,58,.18),transparent 60%),
+    linear-gradient(155deg,#0e1f2f 0%,#142a3f 50%,#1a3550 100%);
+  position:relative;overflow:hidden;
+}
+#screenLock::before{
+  content:"";position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a07c2c' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.lock-card{
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(160,124,44,.3);
+  border-radius:24px;
+  padding:3rem 2.8rem 2.6rem;
+  max-width:420px;width:90%;
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
+  position:relative;z-index:2;
+  text-align:center;
+}
+.lock-logo{
+  width:76px;height:76px;
+  background:linear-gradient(135deg,var(--gold),#7a5a14);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1.4rem;
+  box-shadow:0 4px 20px rgba(160,124,44,.45);
+  font-size:2rem;
+}
+.lock-title{
+  color:#fff;font-size:1.65rem;font-weight:900;margin:0 0 .3rem;
+  text-shadow:0 2px 12px rgba(0,0,0,.4);
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+}
+.lock-sub{color:#cdb98b;font-size:.9rem;margin:0 0 2rem;font-weight:500;letter-spacing:.3px}
+.pw-field-wrap{
+  position:relative;margin-bottom:.6rem;
+}
+.pw-field{
+  width:100%;background:rgba(255,255,255,.08);
+  border:1.5px solid rgba(160,124,44,.45);
+  border-radius:12px;color:#fff;
+  font-family:"Tajawal",sans-serif;font-size:1.05rem;
+  padding:.85rem 3rem .85rem 1.1rem;
+  outline:none;transition:.2s;
+  letter-spacing:.1em;
+  caret-color:var(--gold-bright);
+}
+.pw-field::placeholder{color:rgba(205,185,139,.5);letter-spacing:normal}
+.pw-field:focus{border-color:var(--gold-bright);background:rgba(255,255,255,.12);
+  box-shadow:0 0 0 3px rgba(160,124,44,.2)}
+.pw-toggle{
+  position:absolute;top:50%;transform:translateY(-50%);
+  left:.9rem;background:transparent;border:none;
+  color:rgba(205,185,139,.6);cursor:pointer;font-size:1rem;padding:.2rem;
+  transition:.2s;
+}
+.pw-toggle:hover{color:#fff}
+.pin-hint{color:#e88;font-size:.82rem;min-height:1.2em;margin-bottom:.8rem;font-weight:700}
+.go-btn{
+  width:100%;
+  background:linear-gradient(135deg,var(--gold),#7a5a14);
+  border:none;border-radius:12px;
+  color:#fff;font-family:"Tajawal",sans-serif;font-size:1.05rem;font-weight:700;
+  padding:.85rem;cursor:pointer;
+  box-shadow:0 4px 16px rgba(160,124,44,.4);
+  transition:.2s;margin-top:.4rem;
+}
+.go-btn:hover{box-shadow:0 6px 22px rgba(160,124,44,.6);transform:translateY(-1px)}
+.go-btn:active{transform:scale(.97)}
+/* Lang globe button on lock screen */
+#langGlobe{
+  position:absolute;top:1.1rem;left:1.1rem;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(160,124,44,.35);
+  border-radius:50%;width:42px;height:42px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.2s;z-index:10;
+  color:#cdb98b;font-size:1.25rem;
+}
+#langGlobe:hover{background:rgba(160,124,44,.2);color:#fff}
+.lang-dropdown{
+  position:absolute;top:3.4rem;left:1.1rem;
+  background:rgba(20,42,63,.95);
+  border:1px solid rgba(160,124,44,.4);
+  border-radius:10px;overflow:hidden;
+  min-width:130px;z-index:20;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);
+  display:none;
+}
+.lang-dropdown.open{display:block;animation:fadeDown .2s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.lang-opt{
+  padding:.65rem 1rem;color:#e0d5c0;font-size:.9rem;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:.5rem;
+}
+.lang-opt:hover{background:rgba(160,124,44,.2)}
+.lang-opt.active{color:var(--gold-bright);font-weight:700}
+
+/* =========================================================
+   WELCOME / BALLOON OVERLAY
+   ========================================================= */
+#welcomeOverlay{
+  position:fixed;inset:0;z-index:5000;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 50%,rgba(14,31,47,.92),rgba(10,22,34,.97));
+  backdrop-filter:blur(4px);
+  pointer-events:none;
+  opacity:0;transition:opacity .4s;
+}
+#welcomeOverlay.show{display:flex;opacity:1;pointer-events:all}
+#welcomeOverlay.hide{display:flex;opacity:0;pointer-events:none}
+.welcome-msg{
+  color:#fff;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+  text-align:center;line-height:1.5;
+  text-shadow:0 2px 18px rgba(160,124,44,.6);
+  z-index:2;position:relative;
+  padding:1.5rem 2rem;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(160,124,44,.25);
+  border-radius:20px;
+  max-width:480px;
+}
+.welcome-sub{color:#cdb98b;font-size:1rem;margin-top:.5rem;font-weight:500}
+.balloon{
+  position:absolute;width:28px;height:36px;border-radius:50%;
+  animation:balloonRise linear forwards;
+  cursor:default;user-select:none;
+}
+.balloon::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:1px;height:10px;background:rgba(255,255,255,.5)}
+@keyframes balloonRise{
+  0%{transform:translateY(100vh) rotate(-5deg);opacity:0}
+  10%{opacity:1}
+  100%{transform:translateY(-120px) rotate(8deg);opacity:.6}
+}
+.dismiss-btn{
+  margin-top:1.6rem;
+  background:linear-gradient(135deg,var(--gold),#7a5a14);
+  border:none;color:#fff;font-family:inherit;font-size:1rem;font-weight:700;
+  padding:.75rem 2.5rem;border-radius:999px;
+  cursor:pointer;box-shadow:0 4px 18px rgba(160,124,44,.5);
+  transition:.2s;z-index:2;position:relative;
+}
+.dismiss-btn:hover{box-shadow:0 6px 24px rgba(160,124,44,.7);transform:translateY(-2px)}
+
+/* =========================================================
+   MAIN PORTAL SCREEN
+   ========================================================= */
+#screenPortal{background:var(--bg)}
+.portal-header{
+  background:
+    radial-gradient(800px 300px at 80% -20%,rgba(160,124,44,.25),transparent 60%),
+    radial-gradient(700px 250px at 10% 120%,rgba(107,122,58,.20),transparent 60%),
+    linear-gradient(135deg,#142a3f 0%,#1f3a55 100%);
+  color:#f6f1e7;padding:2.2rem 1.5rem 1.8rem;text-align:center;
+  border-bottom:4px solid var(--gold);position:relative;overflow:hidden;
+}
+.portal-header .kicker{
+  color:#d8c79a;font-size:.82rem;letter-spacing:3px;margin-bottom:.5rem;
+  text-transform:uppercase;font-weight:700;
+}
+.portal-header h1{
+  color:#fff;font-size:clamp(1.6rem,4vw,2.5rem);
+  margin:0 0 .4rem;
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+  text-shadow:0 2px 20px rgba(0,0,0,.3);
+}
+.portal-header .sub{color:#cdb98b;font-size:.95rem;font-weight:500}
+.portal-logout{
+  position:absolute;top:1.1rem;left:1.1rem;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  color:#cdb98b;font-size:.78rem;font-weight:700;
+  padding:.4rem .85rem;border-radius:999px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:.4rem;
+}
+.portal-logout:hover{background:rgba(168,50,42,.35);color:#fff}
+
+/* books grid */
+.books-section{max-width:1100px;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+.books-section h2{
+  font-size:1.1rem;color:var(--ink-soft);font-weight:700;
+  letter-spacing:1px;margin-bottom:1.8rem;text-align:center;
+  display:flex;align-items:center;justify-content:center;gap:.7rem;
+}
+.books-section h2::before,.books-section h2::after{
+  content:"";flex:1;height:1px;background:var(--line);max-width:120px;
+}
+.books-grid{
+  display:flex;flex-wrap:wrap;gap:1.8rem;justify-content:center;
+}
+.book-oval{
+  position:relative;
+  width:220px;min-height:110px;
+  background:linear-gradient(150deg,#fff 0%,#fdf7ec 100%);
+  border:2px solid var(--gold-soft);
+  border-radius:60px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:1rem 1.5rem;
+  text-align:center;
+  cursor:pointer;
+  transition:all .25s;
+  box-shadow:var(--shadow);
+  user-select:none;
+  overflow:hidden;
+}
+.book-oval::before{
+  content:"";position:absolute;inset:0;border-radius:60px;
+  background:linear-gradient(135deg,rgba(160,124,44,.06),transparent 60%);
+  pointer-events:none;
+}
+.book-oval:hover{
+  transform:translateY(-5px) scale(1.03);
+  border-color:var(--gold);
+  box-shadow:0 18px 40px -12px rgba(160,124,44,.35);
+}
+.book-oval:active{transform:scale(.97)}
+.book-oval.coming-soon{
+  opacity:.55;cursor:not-allowed;
+  border-style:dashed;
+}
+.book-oval.coming-soon:hover{transform:none;box-shadow:var(--shadow)}
+.book-num{
+  position:absolute;top:.55rem;right:.8rem;
+  font-size:.65rem;font-weight:900;
+  background:linear-gradient(135deg,var(--gold),#7a5a14);
+  color:#fff;padding:.12rem .45rem;border-radius:999px;
+  letter-spacing:.5px;
+}
+.book-icon{font-size:1.6rem;margin-bottom:.3rem}
+.book-title{
+  font-size:1.05rem;font-weight:900;color:var(--brown);
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+  line-height:1.5;letter-spacing:.3px;
+}
+.book-author{font-size:.75rem;color:var(--ink-soft);margin-top:.25rem;font-weight:500}
+.book-badge{
+  margin-top:.4rem;font-size:.68rem;
+  background:var(--gold-soft);color:#7a5a14;
+  padding:.1rem .5rem;border-radius:999px;font-weight:700;
+}
+
+/* =========================================================
+   BOOK INTERIOR SCREEN (Kharidat / others)
+   ========================================================= */
+#screenBook{background:var(--bg);flex-direction:column}
+.book-top-bar{
+  background:
+    radial-gradient(600px 200px at 80% -10%,rgba(160,124,44,.2),transparent 60%),
+    linear-gradient(135deg,#142a3f 0%,#1f3a55 100%);
+  color:#f6f1e7;padding:1.3rem 1.5rem;
+  border-bottom:3px solid var(--gold);
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.back-btn{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  color:#cdb98b;font-size:.85rem;font-weight:700;
+  padding:.4rem .9rem;border-radius:999px;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;gap:.4rem;flex-shrink:0;
+}
+.back-btn:hover{background:rgba(160,124,44,.25);color:#fff}
+.book-top-bar h2{margin:0;color:#fff;font-size:1.2rem;font-family:"Amiri","Noto Naskh Arabic",serif}
+.book-top-bar .book-desc{color:#cdb98b;font-size:.82rem;flex:1}
+
+/* Kharidat sections */
+.kharidat-sections{max-width:1100px;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+.section-label{
+  font-size:1.05rem;font-weight:900;color:var(--brown);
+  margin:2rem 0 1rem;
+  display:flex;align-items:center;gap:.6rem;
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+}
+.section-label::before{
+  content:"";width:5px;height:1.3em;
+  background:linear-gradient(180deg,var(--gold),var(--olive));
+  border-radius:3px;display:inline-block;flex-shrink:0;
+}
+.lessons-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1rem;
+}
+.lesson-card{
+  background:var(--surface);
+  border:1.5px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:1rem 1.1rem;
+  cursor:pointer;
+  transition:all .2s;
+  box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.lesson-card::after{
+  content:"";position:absolute;bottom:0;inset-inline-start:0;
+  width:100%;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--olive));
+  transform:scaleX(0);transform-origin:right;
+  transition:transform .25s;
+}
+.lesson-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--gold);
+  box-shadow:var(--shadow);
+}
+.lesson-card:hover::after{transform:scaleX(1)}
+.lesson-card:active{transform:scale(.97)}
+.lesson-icon{font-size:1.8rem;margin-bottom:.4rem}
+.lesson-title{font-size:.9rem;font-weight:700;color:var(--ink);line-height:1.5}
+.lesson-sub{font-size:.72rem;color:var(--ink-soft);margin-top:.25rem}
+
+/* =========================================================
+   LESSON VIEWER SCREEN
+   ========================================================= */
+#screenLesson{flex-direction:column;background:var(--bg)}
+/* sticky top lesson nav bar */
+#lessonNavBar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(253,251,247,.94);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:.45rem .8rem;
+  box-shadow:0 2px 14px -8px rgba(0,0,0,.1);
+  display:flex;align-items:center;gap:.5rem;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+#lessonNavBar::-webkit-scrollbar{display:none}
+.lnb-back{
+  background:var(--ink);border:none;color:#f6f1e7;
+  font-family:inherit;font-size:.8rem;font-weight:700;
+  padding:.45rem .9rem;border-radius:999px;cursor:pointer;
+  flex-shrink:0;transition:.15s;white-space:nowrap;
+}
+.lnb-back:hover{background:var(--olive)}
+.lnb-divider{width:1px;height:20px;background:var(--line);flex-shrink:0}
+.lnb-lesson-btn{
+  background:transparent;border:1.5px solid transparent;color:var(--ink-soft);
+  font-family:inherit;font-size:.8rem;font-weight:700;
+  padding:.4rem .75rem;border-radius:999px;cursor:pointer;
+  white-space:nowrap;transition:.2s;
+}
+.lnb-lesson-btn:hover{background:var(--bg-2);color:var(--ink)}
+.lnb-lesson-btn.active{
+  background:var(--ink);color:#f6f1e7;
+  border-color:var(--ink);
+}
+/* lesson content frame */
+#lessonFrame{
+  flex:1;width:100%;border:none;display:block;
+  min-height:calc(100vh - var(--header-h));
+  /* iframe */
+}
+.lesson-loading{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1rem;color:var(--ink-soft);font-size:1rem;
+}
+.loading-spinner{
+  width:42px;height:42px;border-radius:50%;
+  border:3px solid var(--line);
+  border-top-color:var(--gold);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* =========================================================
+   COMING SOON SCREEN
+   ========================================================= */
+#screenSoon{
+  align-items:center;justify-content:center;
+  background:
+    radial-gradient(800px 400px at 60% 0%,rgba(160,124,44,.15),transparent 60%),
+    var(--bg);
+  flex-direction:column;gap:1rem;text-align:center;padding:2rem;
+}
+.soon-icon{font-size:3.5rem}
+.soon-title{font-size:1.4rem;font-weight:900;color:var(--brown);font-family:"Amiri","Noto Naskh Arabic",serif}
+.soon-sub{color:var(--ink-soft);font-size:.95rem;max-width:380px}
+.soon-back{
+  background:var(--ink);border:none;color:#f6f1e7;
+  font-family:inherit;font-size:.95rem;font-weight:700;
+  padding:.7rem 2rem;border-radius:999px;cursor:pointer;
+  transition:.2s;margin-top:.8rem;
+}
+.soon-back:hover{background:var(--olive)}
+
+/* =========================================================
+   PROTECTION OVERLAY (contextmenu/copy block)
+   ========================================================= */
+#protectNotice{
+  position:fixed;bottom:1rem;right:1rem;
+  background:rgba(26,46,64,.88);
+  color:#cdb98b;font-size:.78rem;font-weight:700;
+  padding:.4rem .9rem;border-radius:999px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;z-index:9990;
+  display:none;
+}
+#protectNotice.show{opacity:1;display:block}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media(max-width:600px){
+  .lock-card{padding:2rem 1.4rem 2rem}
+  .books-grid{gap:1.2rem}
+  .book-oval{width:160px;min-height:90px;border-radius:50px;padding:.75rem 1rem}
+  .book-title{font-size:.92rem}
+  .lessons-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+}
+
+/* =========================================================
+   UTILITY
+   ========================================================= */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     PROTECTION NOTICE
+     ===================================================== -->
+<div id="protectNotice">🔒 المحتوى محمي</div>
+
+<!-- =====================================================
+     WELCOME OVERLAY
+     ===================================================== -->
+<div id="welcomeOverlay">
+  <div class="welcome-msg" id="welcomeText">
+    أَهْلاً وَسَهْلاً بِكَ فِي مَكْتَبَةِ صَحِيحِ الْعَقِيدَةِ
+    <div class="welcome-sub" id="welcomeSubText">مَنَاهِجُ الْعَقِيدَةِ الصَّحِيحَةِ عَلَى مَذْهَبِ أَهْلِ السُّنَّةِ وَالْجَمَاعَةِ</div>
+  </div>
+  <button class="dismiss-btn" id="dismissWelcome" onclick="dismissWelcome()">ادْخُلْ إِلَى الْمَكْتَبَةِ ←</button>
+</div>
+
+<!-- =====================================================
+     SCREEN 1: PASSWORD LOCK
+     ===================================================== -->
+<div class="screen active" id="screenLock">
+  <!-- Globe language selector -->
+  <button id="langGlobe" onclick="toggleLangMenu()" title="اختر اللغة / Language">🌐</button>
+  <div class="lang-dropdown" id="langDropdown">
+    <div class="lang-opt active" data-lang="ar" onclick="setLang('ar')">🇸🇦 العربية</div>
+    <div class="lang-opt" data-lang="en" onclick="setLang('en')">🇬🇧 English</div>
+  </div>
+
+  <div class="lock-card">
+    <div class="lock-logo">🕌</div>
+    <div class="lock-title" id="lockTitle">صَحِيحُ الْعَقِيدَةِ</div>
+    <div class="lock-sub" id="lockSub">أَدْخِلْ كَلِمَةَ الْمُرُورِ لِلدُّخُولِ</div>
+
+    <div class="pin-hint" id="pinHint"></div>
+    <div class="pw-field-wrap">
+      <input class="pw-field" type="password" id="pwInput"
+        placeholder="••••••••••"
+        autocomplete="current-password"
+        onkeydown="if(event.key==='Enter')tryLogin()"
+      />
+      <button class="pw-toggle" type="button" onclick="togglePwVis()" title="إظهار / إخفاء">👁</button>
+    </div>
+    <button class="go-btn" id="goBtn" onclick="tryLogin()">دُخُولٌ ←</button>
+  </div>
+</div>
+
+<!-- =====================================================
+     SCREEN 2: PORTAL / BOOK LIST
+     ===================================================== -->
+<div class="screen" id="screenPortal">
+  <div class="portal-header">
+    <div class="kicker" id="portalKicker">مَكْتَبَةُ الْعَقِيدَةِ الصَّحِيحَةِ</div>
+    <h1 id="portalTitle">صَحِيحُ الْعَقِيدَةِ</h1>
+    <div class="sub" id="portalSub">شُرُوحَاتُ مَتُونِ التَّوْحِيدِ عَلَى مَذْهَبِ أَهْلِ السُّنَّةِ وَالْجَمَاعَةِ</div>
+    <button class="portal-logout" onclick="logout()">⏻ <span id="logoutTxt">خُرُوجٌ</span></button>
+  </div>
+  <div class="books-section">
+    <h2 id="booksLabel">اخْتَرْ كِتَاباً</h2>
+    <div class="books-grid">
+
+      <!-- Book 1: Hafida -->
+      <div class="book-oval" onclick="openBook('hafida')">
+        <span class="book-num">١</span>
+        <div class="book-icon">📖</div>
+        <div class="book-title" id="bt1">الْعَقِيدَةُ الْحَفِيدَةُ</div>
+        <div class="book-author" id="ba1">للإمام السنوسي</div>
+        <div class="book-badge" id="bb1">مُتَاحٌ</div>
+      </div>
+
+      <!-- Book 2: Sughra al-Sughra -->
+      <div class="book-oval" onclick="openBook('sughra')">
+        <span class="book-num">٢</span>
+        <div class="book-icon">🌱</div>
+        <div class="book-title" id="bt2">صُغْرَى الصُّغْرَى</div>
+        <div class="book-author" id="ba2">للإمام السنوسي</div>
+        <div class="book-badge" id="bb2">مُتَاحٌ</div>
+      </div>
+
+      <!-- Book 3: Kharidat al-Bahiyya — AVAILABLE -->
+      <div class="book-oval" onclick="openBook('kharidat')">
+        <span class="book-num">٣</span>
+        <div class="book-icon">📿</div>
+        <div class="book-title" id="bt3">الْعَقِيدَةُ الْخَرِيدَةُ الْبَهِيَّةُ</div>
+        <div class="book-author" id="ba3">السنوسي — شرح تفاعلي</div>
+        <div class="book-badge" id="bb3">مُتَاحٌ</div>
+      </div>
+
+      <!-- Book 4: Umm al-Barahin — coming soon -->
+      <div class="book-oval coming-soon" onclick="openSoon('ummbarahin')">
+        <span class="book-num">٤</span>
+        <div class="book-icon">🕋</div>
+        <div class="book-title" id="bt4">أُمُّ الْبَرَاهِينِ</div>
+        <div class="book-author" id="ba4">للإمام السنوسي</div>
+        <div class="book-badge" id="bb4">قَرِيباً</div>
+      </div>
+
+      <!-- Book 5: Aqida al-Wusta — coming soon -->
+      <div class="book-oval coming-soon" onclick="openSoon('wusta')">
+        <span class="book-num">٥</span>
+        <div class="book-icon">⚖️</div>
+        <div class="book-title" id="bt5">الْعَقِيدَةُ الْوُسْطَى</div>
+        <div class="book-author" id="ba5">للإمام السنوسي</div>
+        <div class="book-badge" id="bb5">قَرِيباً</div>
+      </div>
+
+      <!-- Book 6: Wasiyyat al-Imam al-A'zam — coming soon -->
+      <div class="book-oval coming-soon" onclick="openSoon('wasiyya')">
+        <span class="book-num">٦</span>
+        <div class="book-icon">📜</div>
+        <div class="book-title" id="bt6">وَصِيَّةُ الْإِمَامِ الْأَعْظَمِ</div>
+        <div class="book-author" id="ba6">أبو حنيفة النعمان رحمه الله</div>
+        <div class="book-badge" id="bb6">قَرِيباً</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     SCREEN 3: BOOK INTERIOR (Kharidat sections → lessons)
+     ===================================================== -->
+<div class="screen" id="screenBook">
+  <div class="book-top-bar">
+    <button class="back-btn" onclick="backToPortal()">← <span id="backPortalTxt">الْمَكْتَبَةُ</span></button>
+    <div style="flex:1">
+      <h2 id="bookScreenTitle">الْعَقِيدَةُ الْخَرِيدَةُ الْبَهِيَّةُ</h2>
+      <div class="book-desc" id="bookScreenDesc">اخْتَرْ قِسْماً ثُمَّ دَرْساً</div>
+    </div>
+  </div>
+  <div class="kharidat-sections" id="bookContent">
+    <!-- dynamically built -->
+  </div>
+</div>
+
+<!-- =====================================================
+     SCREEN 4: LESSON VIEWER
+     ===================================================== -->
+<div class="screen" id="screenLesson">
+  <div id="lessonNavBar">
+    <button class="lnb-back" onclick="backToBook()" id="lnbBackBtn">← رُجُوعٌ</button>
+    <div class="lnb-divider"></div>
+    <!-- lesson tab buttons injected here -->
+  </div>
+  <div id="lessonFrameWrap" style="flex:1;display:flex;flex-direction:column">
+    <div class="lesson-loading" id="lessonLoading">
+      <div class="loading-spinner"></div>
+      <div id="loadingTxt">جارٍ التحميل…</div>
+    </div>
+    <!-- inline content rendered here -->
+    <div id="lessonInlineContent" style="flex:1;overflow:hidden;display:none;flex-direction:column"></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     SCREEN 5: COMING SOON
+     ===================================================== -->
+<div class="screen" id="screenSoon">
+  <div class="soon-icon">🏗️</div>
+  <div class="soon-title" id="soonTitle">قَرِيباً إِنْ شَاءَ اللهُ</div>
+  <div class="soon-sub" id="soonSub">هَذَا الْكِتَابُ قَيْدُ الْإِعْدَادِ، يُرْجَى مُتَابَعَةُ الْمَنَصَّةِ لِلتَّحْدِيثَاتِ.</div>
+  <button class="soon-back" onclick="backToPortal()" id="soonBackBtn">← الْعَوْدَةُ إِلَى الْمَكْتَبَةِ</button>
+</div>
+
+<script>
+/* =============================================================
+   CORE STATE
+   ============================================================= */
+const CORRECT_PIN = (function(){
+  // obfuscated strong password
+  const _p=[0x54,0x61,0x77,0x68,0x69,0x64,0x40,0x53,0x61,0x68,0x69,0x68,0x23,0x32,0x30,0x32,0x35];
+  return _p.map(c=>String.fromCharCode(c)).join('');
+})();
+// Password is: Tawhid@Sahih#2025
+
+let currentLang = 'ar';
+let sessionUnlocked = false;
+let currentBook = null;
+let lessonSet = [];
+let currentLessonIdx = 0;
+
+function togglePwVis(){
+  const f=document.getElementById('pwInput');
+  f.type = f.type==='password' ? 'text' : 'password';
+}
+
+/* =============================================================
+   AUDIO ENGINE (identical to inner files)
+   ============================================================= */
+let _ac = null;
+function ac(){
+  if(!_ac){ try{ _ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  return _ac;
+}
+
+function tick(){
+  try{
+    const a=ac(); if(!a) return;
+    const t0=a.currentTime;
+    const o=a.createOscillator(), g=a.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(880,t0);
+    o.frequency.exponentialRampToValueAtTime(1480,t0+0.06);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.10,t0+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+0.12);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0+0.14);
+  }catch(e){}
+}
+
+function navSound(){
+  try{
+    const a=ac(); if(!a) return;
+    [660,990].forEach((f,i)=>{
+      const t0=a.currentTime+i*0.05;
+      const o=a.createOscillator(), g=a.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f,t0);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(0.12,t0+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+0.18);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0+0.2);
+    });
+  }catch(e){}
+}
+
+function celebrationSound(){
+  try{
+    const a=ac(); if(!a) return;
+    const freqs=[523,659,784,1047,1319,1568];
+    freqs.forEach((f,i)=>{
+      const t0=a.currentTime+i*0.1;
+      const o=a.createOscillator(), g=a.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(f,t0);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(0.18,t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+0.35);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0+0.4);
+    });
+    // extra shimmer
+    setTimeout(()=>{
+      [1047,1319,1047,1319].forEach((f,i)=>{
+        const t0=a.currentTime+i*0.08;
+        const o=a.createOscillator(), g=a.createGain();
+        o.type='triangle'; o.frequency.setValueAtTime(f,t0);
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(0.09,t0+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.12);
+        o.connect(g); g.connect(a.destination);
+        o.start(t0); o.stop(t0+0.15);
+      });
+    }, 650);
+  }catch(e){}
+}
+
+/* ripple on every click */
+function ripple(x,y,nav){
+  const r=document.createElement('span');
+  r.className='lv-ripple';
+  r.style.left=x+'px'; r.style.top=y+'px';
+  if(nav){ r.style.background='radial-gradient(circle,rgba(255,220,120,.95) 0%,rgba(0,0,0,0) 70%)'; }
+  else { r.style.background='radial-gradient(circle,rgba(160,124,44,.55) 0%,rgba(0,0,0,0) 70%)'; }
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(),600);
+}
+const NAV_SEL='a,button,.book-oval,.lesson-card,.lnb-lesson-btn,.num-btn,.back-btn,.dismiss-btn';
+document.addEventListener('pointerdown',function(e){
+  const tag=(e.target&&e.target.tagName)||'';
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+  const nav=e.target.closest(NAV_SEL);
+  ripple(e.clientX,e.clientY,!!nav);
+  if(nav){ navSound(); } else { tick(); }
+},{capture:true});
+
+/* =============================================================
+   LANGUAGE SYSTEM
+   ============================================================= */
+const STRINGS = {
+  ar:{
+    lockTitle:'صَحِيحُ الْعَقِيدَةِ',
+    lockSub:'أَدْخِلْ كَلِمَةَ الْمُرُورِ لِلدُّخُولِ',
+    goBtn:'دُخُولٌ ←',
+    wrongPin:'كَلِمَةُ الْمُرُورِ غَيْرُ صَحِيحَةٍ',
+    portalKicker:'مَكْتَبَةُ الْعَقِيدَةِ الصَّحِيحَةِ',
+    portalTitle:'صَحِيحُ الْعَقِيدَةِ',
+    portalSub:'شُرُوحَاتُ مَتُونِ التَّوْحِيدِ عَلَى مَذْهَبِ أَهْلِ السُّنَّةِ وَالْجَمَاعَةِ',
+    booksLabel:'اخْتَرْ كِتَاباً',
+    logoutTxt:'خُرُوجٌ',
+    backPortalTxt:'الْمَكْتَبَةُ',
+    loadingTxt:'جارٍ التحميل…',
+    lnbBackBtn:'← رُجُوعٌ',
+    soonTitle:'قَرِيباً إِنْ شَاءَ اللهُ',
+    soonSub:'هَذَا الْكِتَابُ قَيْدُ الْإِعْدَادِ، يُرْجَى مُتَابَعَةُ الْمَنَصَّةِ لِلتَّحْدِيثَاتِ.',
+    soonBackBtn:'← الْعَوْدَةُ إِلَى الْمَكْتَبَةِ',
+    welcomeMsg:'أَهْلاً وَسَهْلاً بِكَ فِي مَكْتَبَةِ صَحِيحِ الْعَقِيدَةِ',
+    welcomeSub:'مَنَاهِجُ الْعَقِيدَةِ الصَّحِيحَةِ عَلَى مَذْهَبِ أَهْلِ السُّنَّةِ وَالْجَمَاعَةِ',
+    dismissBtn:'ادْخُلْ إِلَى الْمَكْتَبَةِ ←',
+    bt1:'الْعَقِيدَةُ الْحَفِيدَةُ',ba1:'للإمام السنوسي',bb1:'مُتَاحٌ',
+    bt2:'صُغْرَى الصُّغْرَى',ba2:'للإمام السنوسي',bb2:'مُتَاحٌ',
+    bt3:'الْعَقِيدَةُ الْخَرِيدَةُ الْبَهِيَّةُ',ba3:'السنوسي — شرح تفاعلي',bb3:'مُتَاحٌ',
+    bt4:'أُمُّ الْبَرَاهِينِ',ba4:'للإمام السنوسي',bb4:'قَرِيباً',
+    bt5:'الْعَقِيدَةُ الْوُسْطَى',ba5:'للإمام السنوسي',bb5:'قَرِيباً',
+    bt6:'وَصِيَّةُ الْإِمَامِ الْأَعْظَمِ',ba6:'أبو حنيفة النعمان رحمه الله',bb6:'قَرِيباً',
+    bookScreenDesc:'اخْتَرْ قِسْماً ثُمَّ دَرْساً',
+    bookScreenTitle:'الْعَقِيدَةُ الْخَرِيدَةُ الْبَهِيَّةُ',
+    protect:'🔒 المحتوى محمي',
+  },
+  en:{
+    lockTitle:'Ṣaḥīḥ al-ʿAqīdah',
+    lockSub:'Enter your password to continue',
+    goBtn:'Enter →',
+    wrongPin:'Incorrect password',
+    portalKicker:'The Creed Library',
+    portalTitle:'Ṣaḥīḥ al-ʿAqīdah',
+    portalSub:'Interactive commentaries on the classical creed texts of Ahl al-Sunna',
+    booksLabel:'Choose a Book',
+    logoutTxt:'Sign Out',
+    backPortalTxt:'Library',
+    loadingTxt:'Loading…',
+    lnbBackBtn:'← Back',
+    soonTitle:'Coming Soon, In Shāʾ Allāh',
+    soonSub:'This book is currently being prepared. Follow the platform for updates.',
+    soonBackBtn:'← Return to Library',
+    welcomeMsg:'Welcome to the Ṣaḥīḥ al-ʿAqīdah Library',
+    welcomeSub:'Classical creed curricula on the doctrine of Ahl al-Sunna wa-l-Jamāʿa',
+    dismissBtn:'Enter the Library →',
+    bt1:'al-ʿAqīda al-Ḥafīda',ba1:'Imam al-Sanūsī',bb1:'Available',
+    bt2:'Ṣughrā al-Ṣughrā',ba2:'Imam al-Sanūsī',bb2:'Available',
+    bt3:'al-ʿAqīda al-Kharīda al-Bahiyya',ba3:'al-Sanūsī — Interactive Commentary',bb3:'Available',
+    bt4:"Umm al-Barāhīn",ba4:'Imam al-Sanūsī',bb4:'Coming Soon',
+    bt5:'al-ʿAqīda al-Wusṭā',ba5:'Imam al-Sanūsī',bb5:'Coming Soon',
+    bt6:'Waṣiyyat al-Imām al-Aʿẓam',ba6:'Abū Ḥanīfa al-Nuʿmān, may Allāh have mercy on him',bb6:'Coming Soon',
+    bookScreenDesc:'Choose a section then a lesson',
+    bookScreenTitle:'al-ʿAqīda al-Kharīda al-Bahiyya',
+    protect:'🔒 Content protected',
+  }
+};
+
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  // update lock screen UI
+  document.querySelectorAll('.lang-opt').forEach(el=>{
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+  document.getElementById('langDropdown').classList.remove('open');
+  applyStrings();
+  // Pass language preference to any open lesson via stored flag
+  sessionStorage.setItem('sq_lang', lang);
+}
+
+function applyStrings(){
+  const s = STRINGS[currentLang];
+  const ids = ['lockTitle','lockSub','portalKicker','portalTitle','portalSub',
+    'booksLabel','logoutTxt','backPortalTxt','loadingTxt','lnbBackBtn',
+    'soonTitle','soonSub','soonBackBtn','welcomeText','dismissWelcome',
+    'bookScreenDesc','bookScreenTitle',
+    'bt1','ba1','bb1','bt2','ba2','bb2','bt3','ba3','bb3',
+    'bt4','ba4','bb4','bt5','ba5','bb5','bt6','ba6','bb6','protectNotice'];
+  ids.forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    const key = id === 'protectNotice' ? 'protect' : id;
+    if(s[key] !== undefined) el.textContent = s[key];
+  });
+  document.getElementById('goBtn').textContent = s.goBtn;
+  document.getElementById('welcomeText').innerHTML =
+    s.welcomeMsg + '<div class="welcome-sub">' + s.welcomeSub + '</div>';
+}
+
+function toggleLangMenu(){
+  document.getElementById('langDropdown').classList.toggle('open');
+}
+document.addEventListener('click',function(e){
+  const dd=document.getElementById('langDropdown');
+  if(dd.classList.contains('open') && !e.target.closest('#langGlobe') && !e.target.closest('#langDropdown')){
+    dd.classList.remove('open');
+  }
+});
+
+function tryLogin(){
+  const val = document.getElementById('pwInput').value;
+  if(val === CORRECT_PIN){
+    sessionUnlocked = true;
+    sessionStorage.setItem('sq_session','1');
+    document.getElementById('pwInput').value='';
+    showWelcome();
+  } else {
+    const hint = document.getElementById('pinHint');
+    hint.textContent = STRINGS[currentLang].wrongPin;
+    const card = document.querySelector('.lock-card');
+    card.style.animation='shake .4s ease';
+    setTimeout(()=>{ card.style.animation=''; }, 420);
+    document.getElementById('pwInput').value='';
+    setTimeout(()=>{ hint.textContent=''; }, 2000);
+  }
+}
+
+/* =============================================================
+   WELCOME + BALLOONS + CELEBRATION
+   ============================================================= */
+function showWelcome(){
+  const ov = document.getElementById('welcomeOverlay');
+  ov.style.display = 'flex';
+  setTimeout(() => {
+    ov.classList.add('show');
+    spawnBalloons();
+    celebrationSound();
+  }, 10);
+}
+function dismissWelcome(){
+  const ov = document.getElementById('welcomeOverlay');
+  ov.classList.add('hide');
+  setTimeout(()=>{
+    ov.classList.remove('show','hide');
+    ov.style.display = 'none';
+    showScreen('screenPortal');
+  }, 400);
+}
+function spawnBalloons(){
+  const colors=['#e74c3c','#f39c12','#2ecc71','#3498db','#9b59b6','#e91e63','#ff5722','#00bcd4','#8bc34a','#ff9800'];
+  const wrap = document.getElementById('welcomeOverlay');
+  for(let i=0;i<30;i++){
+    const b=document.createElement('div');
+    b.className='balloon';
+    b.style.background=colors[Math.floor(Math.random()*colors.length)];
+    b.style.left=(Math.random()*100)+'%';
+    b.style.bottom='-20px';
+    b.style.animationDuration=(3+Math.random()*4)+'s';
+    b.style.animationDelay=(Math.random()*2)+'s';
+    b.style.width=(20+Math.random()*16)+'px';
+    b.style.height=(26+Math.random()*18)+'px';
+    b.style.opacity=0.8+Math.random()*0.2;
+    wrap.appendChild(b);
+    setTimeout(()=>{ try{b.remove();}catch(e){} }, 7000);
+  }
+}
+
+/* =============================================================
+   SCREEN MANAGEMENT
+   ============================================================= */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function logout(){
+  sessionUnlocked=false;
+  sessionStorage.removeItem('sq_session');
+  document.getElementById('pwInput').value='';
+  document.getElementById('pinHint').textContent='';
+  showScreen('screenLock');
+}
+
+/* =============================================================
+   BOOK DATA
+   ============================================================= */
+const BOOKS_DATA = {
+  'hafida': {
+    folder: 'العقيدة الحفيدة',
+    ar: { title: 'الْعَقِيدَةُ الْحَفِيدَةُ' },
+    en: { title: 'al-ʿAqīda al-Ḥafīda' },
+    lessons: [
+      { ar: 'لماذا ندرس التوحيد؟', en: 'Why study Tawhid?', file: 'لماذا ندرس التوحيد؟.html', icon: '❓' },
+      { ar: 'الإلهيات', en: 'Divinity (Ilahiyyat)', file: 'الإلهيات.html', icon: '✨' },
+      { ar: 'النبوات', en: 'Prophethood (Nubuwwat)', file: 'النبوات.html', icon: '📜' }
+    ]
+  },
+  'sughra': {
+    folder: 'صغرى الصغرى',
+    ar: { title: 'صُغْرَى الصُّغْرَى' },
+    en: { title: 'Ṣughrā al-Ṣughrā' },
+    lessons: [
+      { ar: 'المقدمة', en: 'Introduction', file: 'المقدمة.html', icon: '🏁' },
+      { ar: 'مفهوم الحمد والربوبية', en: 'Praise and Lordship', file: 'مفهوم الحمد والربوبية.html', icon: '🤲' },
+      { ar: 'أقسام الصفات', en: 'Categories of Attributes', file: 'أقسام الصفات.html', icon: '📊' },
+      { ar: 'الصفات الواجبة لله تعالى', en: 'Necessary Attributes', file: 'الصفات الواجبة لله تعالى.html', icon: '✨' },
+      { ar: 'الجائز والمستحيل في حق الله', en: 'Possible and Impossible', file: 'الجائز والمستحيل في حق الله.html', icon: '⚖️' },
+      { ar: 'الرسل والأنبياء', en: 'Messengers and Prophets', file: 'الرسل والأنبياء.html', icon: '📜' },
+      { ar: 'فضل الصلاة على النبي', en: 'Virtue of Salawat', file: 'فضل الصلاة على النبي.html', icon: '📿' },
+      { ar: 'المتن الأصلي', en: 'Original Text', file: 'المتن الأصلي.html', icon: '📖' }
+    ]
+  },
+  'kharidat': {
+    folder: 'العقيدة الخريدة',
+    ar: { title: 'الْعَقِيدَةُ الْخَرِيدَةُ الْبَهِيَّةُ' },
+    en: { title: 'al-ʿAqīda al-Kharīda al-Bahiyya' },
+    lessons: [
+      { ar: 'المبحث الأول: التوحيد والحكم', en: 'Chapter 1: Tawhid & Rulings', file: 'المبحث_الأول_علم_التوحيد_والحكم_والتكليف.html', icon: '📚' },
+      { ar: 'المبحث الثاني: حدوث العالم', en: 'Chapter 2: Origination of World', file: 'المبحث_الثاني_أيقونة_أزهري.html', icon: '🌍' },
+      { ar: 'المبحث الثالث: صفات المعاني', en: 'Chapter 3: Ma\'ani Attributes', file: 'المبحث_الثالث_تعلق_صفات_المعاني.html', icon: '✨' },
+      { ar: 'المبحث الرابع: القضاء والقدر', en: 'Chapter 4: Decree & Fate', file: 'المبحث_الرابع_أيقونة_أزهري.html', icon: '⚖️' },
+      { ar: 'النبوات', en: 'Prophethood', file: 'النبوات.html', icon: '📜' },
+      { ar: 'السمعيات', en: 'Transmitted Matters', file: 'السمعيات.html', icon: '👂' },
+      { ar: 'طهارة القلب والسلوك', en: 'Purification of Heart', file: 'طهارة_القلب_والسلوك.html', icon: '🌿' }
+    ]
+  }
+};
+
+/* =============================================================
+   OPEN BOOK
+   ============================================================= */
+function openBook(bookId){
+  currentBook = bookId;
+  buildBookContent(bookId);
+  showScreen('screenBook');
+}
+
+function buildBookContent(bookId){
+  const lang = currentLang;
+  const data = BOOKS_DATA[bookId];
+  const container = document.getElementById('bookContent');
+
+  // Update header
+  document.getElementById('bookScreenTitle').textContent = data[lang].title;
+
+  container.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'lessons-grid';
+
+  data.lessons.forEach((lesson, idx) => {
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
+    card.innerHTML = `<div class="lesson-icon">${lesson.icon}</div>
+      <div class="lesson-title">${lesson[lang]}</div>`;
+    card.addEventListener('click', () => openLesson(lesson, data.lessons, data.folder));
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
+function openSoon(bookId){
+  showScreen('screenSoon');
+}
+
+// Add CSS for the new book interior layout dynamically
+(function(){
+  const s = document.createElement('style');
+  s.textContent = `
+/* Horizontal section tabs */
+.kh-tabs{
+  display:flex;gap:1.2rem;flex-wrap:wrap;
+  justify-content:center;align-items:center;
+  padding:0 1.2rem;
+  min-height:calc(100vh - 120px);
+  max-width:1100px;margin:0 auto;
+  align-content:center;
+}
+.kh-tab{
+  background:var(--surface);border:2px solid var(--line);
+  border-radius:999px;padding:.9rem 2.2rem;
+  font-size:1.25rem;font-weight:800;color:var(--ink-soft);
+  cursor:pointer;transition:.2s;
+  display:inline-flex;align-items:center;gap:.6rem;
+  user-select:none;
+  box-shadow:var(--shadow-sm);
+}
+.kh-tab:hover{background:var(--bg-2);color:var(--ink);border-color:var(--gold-soft);transform:translateY(-2px);box-shadow:var(--shadow)}
+.kh-tab.active{
+  background:linear-gradient(135deg,var(--ink),#25405a);
+  color:#f6f1e7;border-color:transparent;
+  box-shadow:var(--shadow);
+}
+.kh-tabs.has-active{
+  min-height:unset;
+  padding:1.4rem 1.2rem .8rem;
+}
+.kh-panel{display:none;max-width:1100px;margin:0 auto;padding:.8rem 1.2rem 3rem}
+.kh-panel.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Ilahiyyat vertical cards */
+.ilah-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:1.2rem;
+  align-items:stretch;
+}
+.ilah-card{
+  display:flex;flex-direction:column;justify-content:center;
+}
+@media(max-width:600px){
+  .ilah-grid{grid-template-columns:1fr}
+}
+.ilah-card{
+  background:var(--surface);
+  border:2px solid var(--line);
+  border-radius:var(--radius);
+  padding:1.3rem 1.2rem 1.2rem;
+  cursor:pointer;transition:all .22s;
+  box-shadow:var(--shadow-sm);
+  position:relative;overflow:hidden;
+}
+.ilah-card::before{
+  content:"";position:absolute;top:0;inset-inline-start:0;
+  width:100%;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--olive));
+  transform:scaleX(0);transform-origin:right;
+  transition:.25s;
+}
+.ilah-card:hover{
+  transform:translateY(-5px);
+  border-color:var(--gold);
+  box-shadow:var(--shadow);
+}
+.ilah-card:hover::before{transform:scaleX(1)}
+.ilah-card:active{transform:scale(.97)}
+.ilah-card-title{
+  font-size:1rem;font-weight:900;color:var(--brown);
+  font-family:"Amiri","Noto Naskh Arabic",serif;
+  line-height:1.5;margin-bottom:.75rem;
+  border-bottom:1px solid var(--line);
+  padding-bottom:.55rem;
+}
+.ilah-card-points{
+  list-style:none;margin:0;padding:0;
+  display:flex;flex-direction:column;gap:.38rem;
+}
+.ilah-card-points li{
+  font-size:.85rem;color:var(--ink-2);
+  display:flex;align-items:flex-start;gap:.4rem;
+  line-height:1.55;
+}
+.ilah-card-points li::before{
+  content:"•";color:var(--gold);font-size:1rem;
+  flex-shrink:0;margin-top:.05em;
+}
+/* Direct section: single big card */
+.direct-card{
+  background:var(--surface);
+  border:2px solid var(--gold-soft);
+  border-radius:var(--radius);
+  padding:2rem;text-align:center;
+  cursor:pointer;transition:.22s;
+  box-shadow:var(--shadow);
+  max-width:340px;
+}
+.direct-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 36px -12px rgba(160,124,44,.3)}
+.direct-card .dc-icon{font-size:2.5rem;margin-bottom:.6rem}
+.direct-card .dc-title{font-size:1.1rem;font-weight:900;color:var(--brown);font-family:"Amiri","Noto Naskh Arabic",serif}
+.direct-card .dc-hint{font-size:.82rem;color:var(--ink-soft);margin-top:.35rem}
+`;
+  document.head.appendChild(s);
+})();
+
+function buildKharidatContent(){
+  const lang = currentLang;
+  const container = document.getElementById('bookContent');
+  container.innerHTML = '';
+
+  // --- TAB BAR ---
+  const tabsDiv = document.createElement('div');
+  tabsDiv.className = 'kh-tabs';
+
+  const sections = [
+    { id:'ilahiyyat', icon: lang==='ar'?'✨':'✨', label: lang==='ar'?'الْإِلَهِيَّاتُ':'al-Ilāhiyyāt' },
+    ...DIRECT_SECTIONS[lang].map(s=>({ id:s.id, icon:s.icon, label:s.title, file:s.file }))
+  ];
+
+  sections.forEach((sec, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'kh-tab';
+    btn.innerHTML = `${sec.icon} ${sec.label}`;
+    btn.dataset.panel = sec.id;
+    btn.addEventListener('click', ()=>{
+      tabsDiv.querySelectorAll('.kh-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      tabsDiv.classList.add('has-active');
+      container.querySelectorAll('.kh-panel').forEach(p=>p.classList.remove('active'));
+      document.getElementById('kh-panel-'+sec.id).classList.add('active');
+    });
+    tabsDiv.appendChild(btn);
+  });
+  container.appendChild(tabsDiv);
+
+  // --- ILAHIYYAT PANEL ---
+  const ilahPanel = document.createElement('div');
+  ilahPanel.className = 'kh-panel';
+  ilahPanel.id = 'kh-panel-ilahiyyat';
+
+  const ilahGrid = document.createElement('div');
+  ilahGrid.className = 'ilah-grid';
+
+  ILAHIYYAT_CARDS[lang].forEach(card => {
+    const c = document.createElement('div');
+    c.className = 'ilah-card';
+    const pts = card.points.map(p=>`<li>${p}</li>`).join('');
+    c.innerHTML = `<div class="ilah-card-title">${card.title}</div>
+      <ul class="ilah-card-points">${pts}</ul>`;
+    c.addEventListener('click', ()=> openLesson({title:card.title, file:card.file}, ILAHIYYAT_CARDS[lang].map(x=>({title:x.title,file:x.file}))));
+    ilahGrid.appendChild(c);
+  });
+  ilahPanel.appendChild(ilahGrid);
+  container.appendChild(ilahPanel);
+
+  // --- DIRECT PANELS (no sub-tabs) ---
+  DIRECT_SECTIONS[lang].forEach(sec => {
+    const panel = document.createElement('div');
+    panel.className = 'kh-panel';
+    panel.id = 'kh-panel-'+sec.id;
+
+    const dc = document.createElement('div');
+    dc.style.cssText = 'display:flex;justify-content:center;padding-top:1.5rem';
+    const card = document.createElement('div');
+    card.className = 'direct-card';
+    card.innerHTML = `<div class="dc-icon">${sec.icon}</div>
+      <div class="dc-title">${sec.title}</div>
+      <div class="dc-hint">${lang==='ar'?'انْقُرْ لِفَتْحِ الدَّرْسِ':'Click to open'}</div>`;
+    card.addEventListener('click', ()=> openLesson({title:sec.title, file:sec.file}, [{title:sec.title,file:sec.file}]));
+    dc.appendChild(card);
+    panel.appendChild(dc);
+    container.appendChild(panel);
+  });
+}
+
+function backToPortal(){
+  showScreen('screenPortal');
+}
+
+/* =============================================================
+   LESSON VIEWER — loads file content inline (no new tab)
+   ============================================================= */
+function openLesson(lesson, siblings, folder){
+  lessonSet = siblings;
+  currentLessonIdx = siblings.indexOf(lesson);
+
+  // Build nav bar
+  buildLessonNav(siblings, currentLessonIdx, folder);
+
+  // Show loading
+  const loading = document.getElementById('lessonLoading');
+  const inline = document.getElementById('lessonInlineContent');
+  loading.style.display = 'flex';
+  inline.style.display = 'none';
+  inline.innerHTML = '';
+
+  showScreen('screenLesson');
+
+  // Fetch and inject file content
+  const filePath = folder + '/' + lesson.file;
+  fetch(filePath)
+    .then(r => {
+      if(!r.ok) throw new Error('not found');
+      return r.text();
+    })
+    .then(html => {
+      loading.style.display = 'none';
+      inline.style.display = 'flex';
+      // Inject into a sandboxed iframe via srcdoc.
+      // IMPORTANT: keep the iframe at viewport height and let it scroll internally,
+      // so position:fixed elements inside the lesson (e.g. #azhariMascot) pin to the
+      // visible screen, not to the bottom of the lesson content.
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'width:100%;border:none;display:block;height:calc(100vh - 60px)';
+      frame.setAttribute('scrolling','yes');
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');
+      inline.appendChild(frame);
+      // Pass language to the inner page via hash
+      const langHint = `<script>
+        (function(){
+          var lang = "${currentLang}";
+          var btn = document.getElementById('langToggle');
+          if(btn && document.documentElement.lang !== lang){
+            btn.click && btn.click();
+          } else {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang==='ar'?'rtl':'ltr';
+          }
+        })();
+      <\/script>`;
+      frame.srcdoc = html.replace('</body>', langHint + '</body>');
+      // Do NOT resize the iframe to content height — that breaks position:fixed
+      // inside the lesson (the mascot would pin to the bottom of the content
+      // instead of the bottom of the screen). The iframe scrolls internally.
+      frame.onload = () => {};
+    })
+    .catch(()=>{
+      loading.style.display = 'none';
+      inline.style.display = 'block';
+      inline.innerHTML = `<div style="text-align:center;padding:3rem;color:var(--ink-soft);font-size:1rem">
+        تعذَّر تحميل الملف. تأكَّد من وجود ملفات الدروس في المجلد الصحيح.<br>
+        <small style="color:#aaa">${filePath}</small></div>`;
+    });
+}
+
+function buildLessonNav(siblings, activeIdx, folder){
+  const bar = document.getElementById('lessonNavBar');
+  // remove old tabs
+  bar.querySelectorAll('.lnb-lesson-btn,.lnb-divider:not(:first-of-type)').forEach(el=>el.remove());
+
+  siblings.forEach((lesson, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'lnb-lesson-btn' + (idx === activeIdx ? ' active' : '');
+    const title = lesson[currentLang];
+    btn.textContent = title.length > 35 ? title.slice(0,34)+'…' : title;
+    btn.title = title;
+    btn.addEventListener('click', () => {
+      currentLessonIdx = idx;
+      bar.querySelectorAll('.lnb-lesson-btn').forEach((b,i)=>b.classList.toggle('active', i===idx));
+      openLesson(lesson, siblings, folder);
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function backToBook(){
+  showScreen('screenBook');
+}
+
+/* =============================================================
+   CONTENT PROTECTION
+   ============================================================= */
+document.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+  showProtectNotice();
+});
+document.addEventListener('copy', function(e){
+  e.preventDefault();
+  showProtectNotice();
+});
+document.addEventListener('keydown', function(e){
+  // Block F12, Ctrl+U, Ctrl+S, Ctrl+Shift+I
+  if(e.key === 'F12' ||
+     (e.ctrlKey && ['u','s','a'].includes(e.key.toLowerCase())) ||
+     (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(e.key.toLowerCase()))){
+    e.preventDefault();
+    showProtectNotice();
+  }
+});
+// Disable text selection on body (but not inside iframes/inputs)
+document.addEventListener('selectstart', function(e){
+  const tag = (e.target && e.target.tagName)||'';
+  if(/^(INPUT|TEXTAREA)$/.test(tag)) return;
+  if(e.target.closest('#lessonInlineContent')) return;
+  e.preventDefault();
+});
+
+function showProtectNotice(){
+  const n = document.getElementById('protectNotice');
+  n.style.display = 'block';
+  setTimeout(() => {
+    n.classList.add('show');
+  }, 10);
+  setTimeout(()=>{
+    n.classList.remove('show');
+    setTimeout(() => { n.style.display = 'none'; }, 300);
+  }, 2200);
+}
+
+/* =============================================================
+   SESSION: clear on page hide (no cache on close)
+   ============================================================= */
+window.addEventListener('pagehide', function(){
+  sessionStorage.removeItem('sq_session');
+  sessionUnlocked = false;
+});
+window.addEventListener('beforeunload', function(){
+  sessionStorage.removeItem('sq_session');
+});
+// On load: always require password (never restore session from cache)
+window.addEventListener('load', function(){
+  sessionStorage.removeItem('sq_session');
+  applyStrings();
+  showScreen('screenLock');
+});
+
+/* =============================================================
+   CSS shake animation
+   ============================================================= */
+const style = document.createElement('style');
+style.textContent = `
+@keyframes shake{
+  0%,100%{transform:none}
+  15%{transform:translateX(-8px)}
+  30%{transform:translateX(8px)}
+  45%{transform:translateX(-6px)}
+  60%{transform:translateX(6px)}
+  75%{transform:translateX(-3px)}
+  90%{transform:translateX(3px)}
+}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
